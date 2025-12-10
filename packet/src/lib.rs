@@ -74,6 +74,7 @@ pub struct Meta {
     pub port: u16,
     pub flags: PacketFlags,
     remote_pubkey: Pubkey,
+    flow_id: Option<u64>,
 }
 
 #[cfg(feature = "frozen-abi")]
@@ -250,12 +251,23 @@ impl Meta {
         flags: PacketFlags,
         remote_pubkey: Option<Pubkey>,
     ) -> Self {
+        Self::new_with_flow_id(size, addr, port, flags, remote_pubkey, None)
+    }
+    pub fn new_with_flow_id(
+        size: usize,
+        addr: IpAddr,
+        port: u16,
+        flags: PacketFlags,
+        remote_pubkey: Option<Pubkey>,
+        flow_id: Option<u64>,
+    ) -> Self {
         Self {
             size,
             addr,
             port,
             flags,
             remote_pubkey: remote_pubkey.unwrap_or_default(),
+            flow_id,
         }
     }
 
@@ -333,6 +345,11 @@ impl Meta {
     pub fn set_remote_pubkey(&mut self, pubkey: Pubkey) {
         self.remote_pubkey = pubkey;
     }
+
+    #[inline]
+    pub fn flow_id(&self) -> Option<u64> {
+        self.flow_id
+    }
 }
 
 impl Default for Meta {
@@ -343,6 +360,7 @@ impl Default for Meta {
             port: 0,
             flags: PacketFlags::empty(),
             remote_pubkey: Pubkey::default(),
+            flow_id: None,
         }
     }
 }
